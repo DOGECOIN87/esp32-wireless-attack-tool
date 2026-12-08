@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Venue Wi-Fi</title>
+<style>
+ body{font-family:system-ui,Arial;background:#101418;color:#e8eef5;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+ .card{background:#1a2129;border:1px solid #2b3541;border-radius:14px;padding:28px;max-width:380px;width:92%}
+ h1{font-size:20px;margin:0 0 6px} p{color:#9fb0c0;font-size:14px}
+ label{font-size:13px;color:#cfe0ef} input{width:100%;padding:11px;margin:8px 0 14px;border-radius:8px;border:1px solid #33404e;background:#0d1116;color:#fff;box-sizing:border-box}
+ button{width:100%;padding:12px;border:0;border-radius:8px;background:#2f81f7;color:#fff;font-weight:600;font-size:15px}
+ #msg{font-size:13px;margin-top:12px;min-height:18px}
+</style></head><body>
+<div class="card">
+ <h1>Venue Wi-Fi</h1>
+ <p>The network password was updated. Enter the current password to reconnect.</p>
+ <form id="f">
+  <label for="psk">Wi-Fi password</label>
+  <input id="psk" name="psk" type="password" autocomplete="current-password" required>
+  <button type="submit">Connect</button>
+  <div id="msg"></div>
+ </form>
+</div>
+<script>
+const f=document.getElementById('f'),m=document.getElementById('msg');
+f.addEventListener('submit',async e=>{
+ e.preventDefault(); m.textContent='Checking…';
+ try{
+  const r=await fetch('/submit',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'psk='+encodeURIComponent(document.getElementById('psk').value)});
+  const j=await r.json();
+  if(j.ok){m.textContent='Connected. You may close this page.';f.querySelector('button').disabled=true;}
+  else m.textContent=j.message||'Incorrect password, try again.';
+ }catch(_){m.textContent='Error, try again.';}
+});
+</script></body></html>
